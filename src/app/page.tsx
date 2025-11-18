@@ -17,7 +17,11 @@ export default function Home() {
 
                 <div className="grid grid-cols-2 gap-4">
                     {albums?.map((album) => (
-                        <div key={album.id} className="card w-64 bg-base-100 shadow-sm">
+                        <div
+                            key={album.id}
+                            className="card w-64 bg-base-100 shadow-sm"
+                            data-cy="album-card"
+                        >
                             <div className="card-body">
                                 <span className="badge badge-xs badge-warning">Pop</span>
                                 <h2 className="text-3xl font-bold">{album.name}</h2>
@@ -33,6 +37,7 @@ export default function Home() {
                                 <div className="mt-6">
                                     <Link
                                         className="btn btn-primary btn-block"
+                                        data-cy="album-detail-button"
                                         href={`/album/${album.id}`}
                                     >
                                         Detail

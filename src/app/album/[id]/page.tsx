@@ -19,19 +19,24 @@ type Songs = Awaited<ReturnType<typeof GETSongs>>;
 export default function AlbumDetail({ params }: { params: Promise<{ id: string }> }) {
     const { id } = use(params);
 
-    const { data: album } = useApi<Album>(`/api/albums/${id}`);
-    const { data: songs } = useApi<Songs>(`/api/albums/${id}/songs`);
+    const { data: album, isLoading: albumLoading } = useApi<Album>(`/api/albums/${id}`);
+    const { data: songs, isLoading: songLoading } = useApi<Songs>(`/api/albums/${id}/songs`);
+    if (albumLoading || songLoading) {
+        return <div>{"Loading..."}</div>;
+    }
 
     if (!album) {
-        return <div>Album not found</div>;
+        return <div data-cy="no-album-error">Album not found</div>;
     }
 
     return (
         <div className="font-sans grid grid-rows-[20px_1fr_20px] items-center justify-items-center min-h-screen p-8 pb-20 gap-16 sm:p-20">
             <main className="flex flex-col gap-[32px] row-start-2 items-center sm:items-start">
-                <div>
+                <div data-cy="album-name">
                     {album.name} by{" "}
-                    <Link href={`/author/${album.author_id}`}>{album.author_name}</Link>
+                    <Link href={`/author/${album.author_id}`} data-cy="album-author">
+                        {album.author_name}
+                    </Link>
                 </div>
                 <div>
                     <table className="table">
@@ -44,7 +49,7 @@ export default function AlbumDetail({ params }: { params: Promise<{ id: string }
                         </thead>
                         <tbody>
                             {songs?.map((song, i) => (
-                                <tr key={song.id}>
+                                <tr key={song.id} data-cy="song-row">
                                     <td>{i + 1}</td>
                                     <td>{song.name}</td>
                                     <td>{formatDuration(song.duration)}</td>
